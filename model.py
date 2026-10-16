@@ -31,4 +31,20 @@ class XORModel(nn.Module):
         }
 
 
-    
+class SingleNeuronModel(nn.Module):
+    def __init__(self):
+        """Одиночный нейрон (перцептрон 2->1) без скрытых слоев."""
+        super().__init__()
+        self.input_dim = 2
+        self.output_dim = 1
+        self.linear = nn.Linear(self.input_dim, self.output_dim)
+        self.act = nn.Sigmoid()
+
+    def forward(self, x: torch.Tensor) -> Dict[str, torch.Tensor]:
+        z = self.linear(x)
+        y = self.act(z)
+        return {
+            "inputs": x,
+            "output_pre": z,
+            "output_post": y
+        }
