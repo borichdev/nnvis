@@ -1,4 +1,5 @@
+target/
 __pycache__/
 *.pyc
-.venv/
-.vscode/
+.DS_Store
+.~lock.*

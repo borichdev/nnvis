@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nnvis — Полный курс и экскурс к защите проекта</title>
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #070707;
+    --border: #1e1e1e;
+    --border-hi: #343434;
+    --text: #f0f0f0;
+    --muted: #8a8a8a;
+    --cyan: #00e5ff;
+    --red: #ff4d6d;
+    --green: #00ff88;
+    --amber: #ffb703;
+    --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.65;
+    display: flex;
+    min-height: 100vh;
+  }
+  nav {
+    width: 270px;
+    flex-shrink: 0;
+    border-right: 1px solid var(--border);
+    padding: 24px 18px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+  .brand {
+    font-family: var(--mono);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 22px;
+  }
+  nav a {
+    display: block;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 7px 10px;
+    border-left: 2px solid transparent;
+    margin-bottom: 2px;
+    transition: 0.15s;
+  }
+  nav a:hover {
+    color: var(--text);
+    border-left-color: var(--cyan);
+    background: #0b0b0b;
+  }
+  main {
+    flex: 1;
+    max-width: 960px;
+    padding: 36px 44px 90px;
+  }
+  h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 0;
+  }
+  h1 { font-size: 30px; margin-bottom: 8px; }
+  h2 {
+    font-size: 22px;
+    margin-top: 48px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    color: #ffffff;
+  }
+  h3 { font-size: 16px; margin-top: 24px; color: var(--cyan); }
+  p { color: #dcdcdc; }
+  code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: #0e0e0e;
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--cyan);
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: #060606;
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 4px;
+    overflow-x: auto;
+    color: #e6e6e6;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+  .callout {
+    border-left: 3px solid var(--cyan);
+    background: #060b0c;
+    padding: 14px 18px;
+    margin: 18px 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .callout.warn { border-left-color: var(--amber); background: #0c0904; }
+  .callout.ok { border-left-color: var(--green); background: #040c08; }
+  .callout-title {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: var(--cyan);
+  }
+  .callout.warn .callout-title { color: var(--amber); }
+  .callout.ok .callout-title { color: var(--green); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+    margin: 16px 0;
+  }
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 7px;
+    border: 1px solid var(--border-hi);
+    border-radius: 3px;
+    color: var(--muted);
+    margin-right: 6px;
+  }
+  .badge.cyan { border-color: var(--cyan); color: var(--cyan); }
+  .badge.green { border-color: var(--green); color: var(--green); }
+  .badge.red { border-color: var(--red); color: var(--red); }
+  .badge.amber { border-color: var(--amber); color: var(--amber); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 12px;
+    text-align: left;
+  }
+  th {
+    background: #0a0a0a;
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .interactive-box {
+    background: #030303;
+    border: 1px solid var(--border-hi);
+    border-radius: 6px;
+    padding: 18px;
+    margin: 20px 0;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  button.tab {
+    background: #000;
+    color: var(--muted);
+    border: 1px solid var(--border-hi);
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  button.tab.active, button.tab:hover {
+    color: var(--cyan);
+    border-color: var(--cyan);
+  }
+  input[type="range"] {
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  canvas {
+    width: 100%;
+    max-width: 100%;
+    background: #000000;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: block;
+  }
+  .mono-stat {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--green);
+    margin-top: 8px;
+  }
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    nav { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 22px 18px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">nnvis // DOCS</div>
+  <div class="brand-sub">Школьный проект · 10 класс · Москва</div>
+  <a href="#defense">0. Что учить к защите?</a>
+  <a href="#architecture">1. Экскурс по прототипу</a>
+  <a href="#activations">2. Все функции активации</a>
+  <a href="#sandbox">↳ Лаборатория активаций</a>
+  <a href="#mechanics">3. Механика: Bias и Градиенты</a>
+  <a href="#hyperparams">4. Batch Size и Learning Rate</a>
+  <a href="#optimizers">5. Оптимизаторы (SGD, RMSprop, Adam)</a>
+  <a href="#gauss">6. Шум Гаусса и датасеты</a>
+</nav>
+
+<main>
+  <h1>Полный экскурс по <code>nnvis</code> и математике MLP</h1>
+  <p style="color: var(--muted);">
+    Документация зафиксированного прототипа, разбор каждого узла кода, честный гид по защите в 10 классе и интерактивные симуляторы.
+  </p>
+
+  <!-- SECTION 0 -->
+  <h2 id="defense">0. Нужно ли знать наизусть все функции активации к защите?</h2>
+
+  <div class="callout warn">
+    <div class="callout-title">Важное исправление интуиции</div>
+    <p style="margin:0;">
+      Ты написал: <i>«им нужно загнать число вроде 3, 40, 100 без лимита в промежуток от 0 до 1»</i>.
+      <b>Внимание! На защите за это сразу зацепятся:</b> в диапазон <code>(0, 1)</code> числа загоняет <b>только Sigmoid</b> (и <code>Softmax</code> на самом выходе сети для вероятностей).
+      <br><br>
+      • <code>Tanh</code> загоняет числа в <code>(-1, 1)</code>.<br>
+      • <code>ReLU</code>, <code>LeakyReLU</code> и <code>GELU</code> <b>вообще не ограничивают верхний предел!</b> Если подать <code>40</code> или <code>100</code>, на выходе будет <code>40</code> и <code>100</code>. И именно поэтому современные нейросети не «глохнут» на больших числах.
+    </p>
+  </div>
+
+  <div class="callout ok">
+    <div class="callout-title">Обязательно ли учить наизусть каждую формулу?</div>
+    <p style="margin:0;">
+      <b>Нет, зубрёжка интегралов и констант для 10 класса не нужна.</b> Но нужно чётко понимать <b>три вещи</b> для каждой функции:
+      1) Какой у неё диапазон выхода (например, <code>[0, +∞)</code> или <code>(0, 1)</code>).<br>
+      2) Зачем вообще нужна нелинейность (без неё 10 слоёв MLP математически схлопываются в 1 прямую линию и не решают <code>XOR</code> или <code>Spiral</code>).<br>
+      3) Почему <code>ReLU</code> / <code>Tanh</code> в скрытых слоях лучше <code>Sigmoid</code> (проблема затухающего градиента).
+    </p>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2 id="architecture">1. Экскурс по каждой детали прототипа <code>nnvis</code></h2>
+  <p>Приложение написано на <b>Python 3.14 + PyTorch + PySide6 (Qt6)</b> с модульной структурой:</p>
+
+  <table>
+    <thead>
+      <tr><th>Модуль</th><th>За что отвечает</th><th>Ключевые детали реализации</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>main.py</code></td>
+        <td>Точка входа</td>
+        <td>Создаёт <code>QApplication</code>, применяет абсолютно чёрную тему <code>#000000</code> и открывает <code>MainWindow</code>.</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/datasets.py</code></td>
+        <td>Данные</td>
+        <td>10 генераторов 2D-паттернов + умный импорт CSV/JSON (автовыбор 2 числовых столбцов <code>X1, X2</code> и класса <code>Target</code>, нормализация в <code>[-0.92, 0.92]</code>).</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/engine.py</code></td>
+        <td>Ядро PyTorch</td>
+        <td><code>CustomMLP</code> (динамическая сборка слоёв), <code>discover_processing_units()</code> (тест CPU и CUDA ядер), <code>TrainWorker</code> и <code>InferWorker</code> (циклический инференс), мульти-PU через <code>ThreadPoolExecutor</code>.</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/model_store.py</code></td>
+        <td>Хранилище</td>
+        <td>Сохранение/загрузка/удаление в <code>saved_models/*.nnvis.pt</code> и Export/Import (архитектура + веса + метаданные).</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/widgets/mlp_graph.py</code></td>
+        <td>Конструктор MLP</td>
+        <td>Растяжимый <code>QGraphicsView</code> с зумом, кнопками <code>+ / −</code> нейронов на слоях, переключением активаций и раскраской связей по знаку и величине веса.</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/widgets/decision_field.py</code></td>
+        <td>2D-поле решений</td>
+        <td>Рендерит <code>QImage</code> из вероятностей сетки <code>N×N</code> (<code>render_grid_rgb</code>), рисует Train (круги) / Test (квадраты) и считает инференс под курсором мыши.</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/widgets/control_panel.py</code></td>
+        <td>Пульт прогона</td>
+        <td>Чекбоксы PU (можно выбрать несколько), кнопки <code>Train / Step / Infer (цикл) / Reset</code>, настройки датасета, гиперпараметры и подсказки <code>?</code>.</td>
+      </tr>
+      <tr>
+        <td><code>nnvis/widgets/metrics_panel.py</code> &amp; <code>log_panel.py</code></td>
+        <td>Телеметрия</td>
+        <td>Живые графики Loss и Accuracy (Train vs Test), время шага (ms), throughput (samples/s) и консоль логов.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 2 -->
+  <h2 id="activations">2. Все 6 функций активации в <code>nnvis</code> + Softmax</h2>
+  <p>
+    Каждый нейрон сначала вычисляет линейную комбинацию <code>z = w₁x₁ + w₂x₂ + ... + b</code>.
+    Число <code>z</code> может быть любым: <code>-100</code>, <code>0.5</code>, <code>3</code>, <code>40</code>, <code>100</code>.
+    Дальше в дело вступает функция активации <code>f(z)</code>:
+  </p>
+
+  <div class="grid-2">
+    <div class="card">
+      <span class="badge">Linear (Identity)</span> <span class="badge cyan">(-∞, +∞)</span>
+      <h3><code>f(x) = x</code></h3>
+      <p><b>Как работает:</b> ничего не меняет. <code>3 → 3</code>, <code>40 → 40</code>, <code>-10 → -10</code>.</p>
+      <p><b>Зачем в nnvis:</b> чтобы наглядно показать, почему сеть без нелинейности умеет проводить только прямую линию и проваливается на <code>XOR</code> и <code>Spiral</code>.</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">Sigmoid</span> <span class="badge amber">(0, 1)</span>
+      <h3><code>f(x) = 1 / (1 + e⁻ˣ)</code></h3>
+      <p><b>Как работает:</b> вот она реально сжимает всё в <code>(0, 1)</code>. При <code>x = 0 → 0.5</code>; при <code>x = 3 → 0.952</code>; при <code>x = 40 → 0.9999999999999999</code>.</p>
+      <p><b>Подвох:</b> при <code>x = 40</code> или <code>100</code> график становится абсолютно плоским (производная ≈ 0). Градиент затухает, и веса перестают учиться!</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">Tanh</span> <span class="badge cyan">(-1, 1)</span>
+      <h3><code>f(x) = (eˣ - e⁻ˣ) / (eˣ + e⁻ˣ)</code></h3>
+      <p><b>Как работает:</b> сжимает в <code>(-1, 1)</code>. Отрицательные числа остаются отрицательными, ноль остаётся нулём. При <code>x = 3 → 0.995</code>, при <code>x = 40 → 1.0</code>.</p>
+      <p><b>Почему в nnvis по умолчанию:</b> центрирована вокруг 0, поэтому на 2D-координатах <code>[-1, 1]</code> сходится быстрее Sigmoid.</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">ReLU</span> <span class="badge green">[0, +∞)</span>
+      <h3><code>f(x) = max(0, x)</code></h3>
+      <p><b>Как работает:</b> всё, что меньше 0, обнуляет; положительное пропускает без изменений: <code>-5 → 0</code>, <code>3 → 3</code>, <code>40 → 40</code>, <code>100 → 100</code>.</p>
+      <p><b>Главный плюс:</b> производная в плюсе всегда <code>1</code> — градиент не затухает даже на больших числах. Минус: если нейрон ушёл в минус, он «умирает» (производная 0).</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">LeakyReLU (0.1)</span> <span class="badge green">(-∞, +∞)</span>
+      <h3><code>f(x) = x (x&gt;0) или 0.1·x (x≤0)</code></h3>
+      <p><b>Как работает:</b> как ReLU, но в отрицательной зоне не обнуляет намертво, а умножает на <code>0.1</code>: <code>-10 → -1.0</code>, <code>40 → 40</code>.</p>
+      <p><b>Зачем:</b> лечит проблему «умирающих нейронов» ReLU — градиент в минусе остаётся <code>0.1</code>, и нейрон может «ожить».</p>
+    </div>
+
+    <div class="card">
+      <span class="badge">GELU</span> <span class="badge cyan">≈[-0.17, +∞)</span>
+      <h3><code>f(x) = x · Φ(x)</code></h3>
+      <p><b>Как работает:</b> «гладкий ReLU». При больших плюсах ведёт себя как <code>x</code> (<code>40 → 40</code>), в минусе плавно гаснет к 0, около нуля имеет мягкий изгиб без резкого угла.</p>
+      <p><b>Где применяется:</b> стандарт в современных LLM (GPT, BERT), в MLP даёт более плавные границы решений.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">А кто тогда делает вероятности на выходе модели? → Softmax</div>
+    <p style="margin:0;">
+      Последний слой <code>CustomMLP</code> выдаёт сырые числа — <b>логиты</b> (например, <code>[2.0, 5.0]</code>).
+      Функция <code>torch.softmax(logits, dim=1)</code> берёт экспоненту <code>eᶻ</code> от каждого логита и делит на их сумму:
+      <code>Pᵢ = e^(zᵢ) / Σ e^(zⱼ)</code>. В результате любые числа превращаются в вероятности от <code>0</code> до <code>1</code>, сумма которых всегда равна <code>100%</code>.
+    </p>
+  </div>
+
+  <!-- INTERACTIVE SANDBOX -->
+  <div class="interactive-box" id="sandbox">
+    <h3 style="margin-top:0;">Интерактивная лаборатория функций активации</h3>
+    <div class="controls-row" id="act-buttons">
+      <button class="tab active" data-fn="relu">ReLU</button>
+      <button class="tab" data-fn="leaky">LeakyReLU</button>
+      <button class="tab" data-fn="gelu">GELU</button>
+      <button class="tab" data-fn="sigmoid">Sigmoid</button>
+      <button class="tab" data-fn="tanh">Tanh</button>
+      <button class="tab" data-fn="linear">Linear</button>
+    </div>
+    <div class="controls-row">
+      <label style="font-family:var(--mono); font-size:12px;">Вход x = <span id="x-val" style="color:var(--cyan);">3.0</span></label>
+      <input type="range" id="x-slider" min="-10" max="40" step="0.5" value="3" style="flex:1; min-width:180px;">
+      <button class="tab" onclick="setX(3)">x=3</button>
+      <button class="tab" onclick="setX(40)">x=40</button>
+      <button class="tab" onclick="setX(-5)">x=-5</button>
+    </div>
+    <canvas id="act-canvas" width="840" height="260"></canvas>
+    <div class="mono-stat" id="act-readout">f(3.00) = 3.0000 | производная f'(3.00) = 1.0000</div>
+  </div>
+
+  <!-- SECTION 3 -->
+  <h2 id="mechanics">3. Механика обучения: Bias, Loss и Градиенты</h2>
+
+  <h3>Зачем нужен Bias (смещение <code>b</code>)?</h3>
+  <p>
+    Уравнение одного 2D-нейрона: <code>z = w₁·x₁ + w₂·x₂ + b</code>.
+    Вспомни школьную алгебру: прямая <code>w₁x₁ + w₂x₂ = 0</code> <b>всегда проходит через начало координат (0, 0)</b>.
+    Если бы не было <code>b</code>, нейрон не смог бы отделить точку <code>(0.8, 0.8)</code> от <code>(0.2, 0.2)</code>, если граница должна проходить через <code>x₁ = 0.5</code>!
+    <b>Bias</b> — это свободный член, который сдвигает порог срабатывания нейрона (двигает границу разделения по полю, не меняя её угла наклона).
+  </p>
+
+  <h3>Как работают Loss и Градиенты (Backpropagation)?</h3>
+  <ol>
+    <li><b>Forward pass (Прямой проход):</b> подаём точку <code>(x₁, x₂)</code>, она проходит через все слои, на выходе получаем предсказание вероятностей <code>P</code>.</li>
+    <li><b>Loss (Функция потерь):</b> в <code>nnvis</code> используется <code>nn.CrossEntropyLoss()</code>. Если правильный класс <code>0</code>, а модель дала на него вероятность <code>P₀ = 0.99</code>, то ошибка <code>-ln(0.99) ≈ 0.01</code> (почти ноль). Если дала <code>0.01</code>, то <code>-ln(0.01) ≈ 4.6</code> (огромный штраф).</li>
+    <li><b>Backward pass (Обратное распространение ошибки):</b> PyTorch по цепному правилу (производная сложной функции из математического анализа) вычисляет <b>градиент</b> <code>∂Loss / ∂w</code> для каждого веса <code>w</code> и каждого смещения <code>b</code>.</li>
+    <li><b>Смысл градиента:</b> это число показывает <i>знак</i> (в какую сторону крутить вес — увеличивать или уменьшать) и <i>величину</i> (насколько сильно этот вес виноват в ошибке).</li>
+    <li><b>Шаг обновления:</b> мы двигаем вес в <b>противоположную</b> сторону от градиента (потому что градиент указывает на рост ошибки, а нам нужно вниз, в минимум):
+      <pre>w_new = w_old - LR * gradient</pre>
+    </li>
+  </ol>
+
+  <!-- SECTION 4 -->
+  <h2 id="hyperparams">4. Гиперпараметры: Batch Size и Learning Rate</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Batch Size (Размер мини-батча)</h3>
+      <p>В 1 эпохе модель должна увидеть весь обучающий датасет (например, 288 точек). Мы не обновляем веса после всех 288 точек разом и не обновляем после каждой 1 точки — мы режем данные на порции (батчи), например по <code>32</code> точки.</p>
+      <ul>
+        <li><b>Маленький batch (8–16):</b> веса обновляются часто, градиент «шумит», что иногда помогает выпрыгнуть из плохого локального минимума, но CPU/GPU загружен неэффективно.</li>
+        <li><b>Большой batch (128–512):</b> стабильный усреднённый градиент, идеально распараллеливается на GPU и мульти-PU, но может хуже обобщать.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Learning Rate (LR — скорость обучения)</h3>
+      <p>Множитель перед градиентом при обновлении весов. Представь спуск в тумане с горы в долину:</p>
+      <ul>
+        <li><b>Слишком маленький LR (0.0001):</b> шажки крошечные, кривая Loss падает слишком медленно, не хватает эпох.</li>
+        <li><b>Оптимальный LR (0.01–0.03 для Adam на 2D):</b> быстрое и плавное снижение Loss.</li>
+        <li><b>Слишком большой LR (0.5):</b> шаг настолько огромный, что модель перепрыгивает дно долины то вправо, то влево — график Loss скачет или улетает вверх.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- SECTION 5 -->
+  <h2 id="optimizers">5. Оптимизаторы в <code>nnvis</code>: SGD, RMSprop, Adam</h2>
+  <p>Оптимизатор решает, <b>как именно</b> превратить посчитанный градиент <code>g</code> в изменение веса <code>Δw</code>:</p>
+
+  <table>
+    <thead>
+      <tr><th>Оптимизатор</th><th>Ключевая идея</th><th>Как ведёт себя в <code>nnvis</code></th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>SGD</b><br><span class="badge">momentum=0.9</span></td>
+        <td>Классический градиентный спуск с инерцией. Накапливает «скорость» <code>v = 0.9·v + g</code>. Работает как тяжёлый шар, катящийся с горы: на пологих участках разгоняется, мелкие кочки пролетает по инерции.</td>
+        <td>Требует более аккуратного подбора <code>LR</code> (обычно <code>0.05–0.1</code>). На сложных спиралях сходится медленнее Adam.</td>
+      </tr>
+      <tr>
+        <td><b>RMSprop</b></td>
+        <td>Адаптивный шаг для <b>каждого</b> веса отдельно. Делит <code>LR</code> на корень из скользящего среднего квадратов прошлых градиентов. Если по какому-то весу градиент постоянно огромный — шаг уменьшается; если маленький — увеличивается.</td>
+        <td>Хорошо гасит сильные колебания на резких границах (<code>XOR</code>, <code>Checkerboard</code>).</td>
+      </tr>
+      <tr>
+        <td><b>Adam</b><br><span class="badge green">По умолчанию</span></td>
+        <td>Объединяет <b>Momentum</b> (среднее самого градиента — куда катимся) и <b>RMSprop</b> (среднее квадрата градиента — насколько шатает). Плюс поправка на первые шаги.</td>
+        <td>Быстрее и стабильнее всех сходится на любых датасетах с <code>LR = 0.01–0.02</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECTION 6 -->
+  <h2 id="gauss">6. Функция шума Гаусса (<code>rng.gauss</code>) и датасеты</h2>
+  <p>
+    В файле <code>nnvis/datasets.py</code> при генерации точек используется стандартная функция Python <code>rng.gauss(0.0, sigma)</code>.
+    Она выдаёт случайное число по <b>нормальному (гауссовому) распределению</b> с центром в <code>0.0</code> и стандартным отклонением <code>σ</code> (зависит от ползунка <code>Noise</code>).
+  </p>
+  <p>
+    В отличие от равномерного шума (где все ошибки от <code>-a</code> до <code>+a</code> равновероятны), гауссов шум имитирует реальные природные и измерительные погрешности:
+    <b>~68%</b> сдвигов попадают близко к центру (<code>±1σ</code>), <b>~95%</b> в <code>±2σ</code>, и лишь редкие выбросы улетают в <code>±3σ</code>.
+  </p>
+
+  <div class="interactive-box">
+    <h3 style="margin-top:0;">Симулятор гауссова шума на 2D-точках</h3>
+    <div class="controls-row">
+      <label style="font-family:var(--mono); font-size:12px;">Noise (σ) = <span id="noise-val" style="color:var(--cyan);">0.12</span></label>
+      <input type="range" id="noise-slider" min="0" max="0.5" step="0.02" value="0.12" style="flex:1; min-width:180px;">
+      <button class="tab" onclick="drawGauss()">Перегенерировать</button>
+    </div>
+    <canvas id="gauss-canvas" width="840" height="220"></canvas>
+  </div>
+
+</main>
+
+<script>
+// --- Интерактив 1: Функции активации ---
+const actCanvas = document.getElementById('act-canvas');
+const actCtx = actCanvas.getContext('2d');
+const xSlider = document.getElementById('x-slider');
+const xValLbl = document.getElementById('x-val');
+const actReadout = document.getElementById('act-readout');
+let currentFn = 'relu';
+
+function erf(x) {
+  const sign = x >= 0 ? 1 : -1;
+  x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return sign * y;
+}
+
+const fns = {
+  relu: {
+    f: x => Math.max(0, x),
+    df: x => x > 0 ? 1 : 0,
+    yMin: -2, yMax: 12
+  },
+  leaky: {
+    f: x => x > 0 ? x : 0.1 * x,
+    df: x => x > 0 ? 1 : 0.1,
+    yMin: -2, yMax: 12
+  },
+  gelu: {
+    f: x => 0.5 * x * (1 + erf(x / Math.SQRT2)),
+    df: x => {
+      const cdf = 0.5 * (1 + erf(x / Math.SQRT2));
+      const pdf = Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+      return cdf + x * pdf;
+    },
+    yMin: -2, yMax: 12
+  },
+  sigmoid: {
+    f: x => 1 / (1 + Math.exp(-x)),
+    df: x => { const s = 1 / (1 + Math.exp(-x)); return s * (1 - s); },
+    yMin: -0.2, yMax: 1.2
+  },
+  tanh: {
+    f: x => Math.tanh(x),
+    df: x => { const t = Math.tanh(x); return 1 - t * t; },
+    yMin: -1.3, yMax: 1.3
+  },
+  linear: {
+    f: x => x,
+    df: () => 1,
+    yMin: -10, yMax: 12
+  }
+};
+
+function drawAct() {
+  const w = actCanvas.width, h = actCanvas.height;
+  const ctx = actCtx;
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, w, h);
+
+  const spec = fns[currentFn];
+  const xMin = -10, xMax = 12;
+  const toX = x => ((x - xMin) / (xMax - xMin)) * (w - 60) + 40;
+  const toY = y => h - 24 - ((y - spec.yMin) / (spec.yMax - spec.yMin)) * (h - 44);
+
+  // Оси
+  ctx.strokeStyle = '#1e1e1e';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(40, toY(0)); ctx.lineTo(w - 20, toY(0));
+  ctx.moveTo(toX(0), 20); ctx.lineTo(toX(0), h - 24);
+  ctx.stroke();
+
+  // Кривая
+  ctx.strokeStyle = '#00e5ff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  for (let i = 0; i <= 300; i++) {
+    const x = xMin + (i / 300) * (xMax - xMin);
+    const y = spec.f(x);
+    const px = toX(x), py = toY(y);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  const xv = parseFloat(xSlider.value);
+  const fv = spec.f(xv);
+  const dfv = spec.df(xv);
+  xValLbl.textContent = xv.toFixed(1);
+  actReadout.textContent = `f(${xv.toFixed(1)}) = ${fv.toFixed(6)}   |   производная f'(${xv.toFixed(1)}) = ${dfv.toFixed(6)}`;
+
+  if (xv >= xMin && xv <= xMax) {
+    const px = toX(xv), py = Math.max(12, Math.min(h - 12, toY(fv)));
+    ctx.fillStyle = '#00ff88';
+    ctx.beginPath();
+    ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function setX(v) {
+  xSlider.value = v;
+  drawAct();
+}
+
+document.querySelectorAll('#act-buttons .tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#act-buttons .tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFn = btn.dataset.fn;
+    drawAct();
+  });
+});
+xSlider.addEventListener('input', drawAct);
+drawAct();
+
+// --- Интерактив 2: Шум Гаусса ---
+const gCanvas = document.getElementById('gauss-canvas');
+const gCtx = gCanvas.getContext('2d');
+const nSlider = document.getElementById('noise-slider');
+const nVal = document.getElementById('noise-val');
+
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function drawGauss() {
+  const sigma = parseFloat(nSlider.value);
+  nVal.textContent = sigma.toFixed(2);
+  const w = gCanvas.width, h = gCanvas.height;
+  gCtx.fillStyle = '#000000';
+  gCtx.fillRect(0, 0, w, h);
+
+  // Идеальная окружность и зашумленные точки
+  const cx = w * 0.5, cy = h * 0.5, rBase = 65;
+  gCtx.strokeStyle = '#222222';
+  gCtx.setLineDash([4, 4]);
+  gCtx.beginPath();
+  gCtx.arc(cx, cy, rBase, 0, Math.PI * 2);
+  gCtx.stroke();
+  gCtx.setLineDash([]);
+
+  for (let i = 0; i < 220; i++) {
+    const a = (i / 220) * Math.PI * 2;
+    const x = cx + rBase * Math.cos(a) + randn() * sigma * 95;
+    const y = cy + rBase * Math.sin(a) + randn() * sigma * 95;
+    gCtx.fillStyle = i % 2 === 0 ? '#00e5ff' : '#ff4d6d';
+    gCtx.beginPath();
+    gCtx.arc(x, y, 2.5, 0, Math.PI * 2);
+    gCtx.fill();
+  }
+}
+nSlider.addEventListener('input', drawGauss);
+drawGauss();
+</script>
+</body>
+</html>
